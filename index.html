@@ -132,6 +132,10 @@ details.cl summary{cursor:pointer;font-weight:600;font-family:var(--f-head)}
 .slide .sviz svg{width:100%;height:auto;display:block}
 .slide.hasviz ul{font-size:clamp(.85rem,1.8vw,1.15rem)}
 @media (max-width:640px){.slide{aspect-ratio:auto;min-height:0;padding-top:34px;padding-bottom:30px}.slide .sbody{flex-direction:column;align-items:stretch}.slide .sviz{flex:none;max-width:100%;width:100%}}
+.cert .lg{height:70px;margin:0 auto}.cert .hd{font-size:.95rem;font-weight:700;color:#0d5a3a}.cert .cp{font-size:clamp(.95rem,2.2vw,1.1rem);line-height:1.7;margin:0}.cert .small{font-size:.8rem;color:#55635b;margin:0}
+.cert .asr{display:flex;justify-content:center;align-items:flex-end;gap:clamp(14px,4vw,36px);flex-wrap:wrap;margin-top:10px}.cert .as{display:grid;gap:2px;min-width:150px;justify-items:center}.cert .as img{height:54px}.cert .ln{display:block;width:170px;border-bottom:1px solid #16261e;height:40px}.cert .as span{font-size:.8rem}.cert .st{height:90px;opacity:.9}
+.cert.bg{background-size:100% 100%;border:0;border-radius:0;aspect-ratio:297/210;align-content:center;padding:9% 11%}
+.cert .as img,.cert .st{max-width:100%}
 </style></head><body><div id="app"></div>
 <!-- ===== CONFIGURAÇÃO: cole aqui os dados do seu projeto Supabase (Project Settings > API) ===== -->
 <script>window.SUPABASE_URL="https://omcbrojkikicpalnjgny.supabase.co";window.SUPABASE_ANON_KEY="sb_publishable_4lizcVCKJ3xaGncGXCt1UA_TZp8IHPB";</script>
@@ -149,6 +153,7 @@ if(!ok){window.claude={use:async()=>null};
 const sb=window.supabase.createClient(URL_,KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 let session=null,resolveReady;const ready=new Promise(r=>resolveReady=r);
 const MSG=m=>{m=String(m||'');
+ if(/Anonymous sign-ins/i.test(m))return 'Preencha o e-mail e a senha.';
  if(/Invalid login/i.test(m))return 'E-mail ou senha incorretos.';
  if(/already registered|already been registered/i.test(m))return 'Este e-mail já tem conta. Use "Entrar".';
  if(/Password should|at least/i.test(m))return 'A senha precisa ter pelo menos 6 caracteres.';
@@ -156,23 +161,40 @@ const MSG=m=>{m=String(m||'');
  if(/not confirmed/i.test(m))return 'Confirme seu e-mail pelo link que enviamos e tente de novo.';
  if(/rate limit|too many/i.test(m))return 'Muitas tentativas. Aguarde alguns minutos.';
  return 'Não foi possível concluir. '+m};
-const css='#vs-login{position:fixed;inset:0;z-index:99999;background:#f4f6f2;display:flex;align-items:center;justify-content:center;padding:16px;font-family:"Source Sans 3",Segoe UI,Arial,sans-serif;color:#1d2a24}#vs-login .b{background:#fff;border:1px solid #dfe5dc;border-radius:14px;padding:24px;width:100%;max-width:400px;box-shadow:0 6px 24px rgba(0,0,0,.06)}#vs-login h1{font-family:Outfit,sans-serif;font-size:1.35rem;margin:0 0 4px;color:#0d5a3a}#vs-login p{margin:0 0 14px;color:#55635b;font-size:.95rem}#vs-login label{display:block;font-weight:600;font-size:.85rem;margin:10px 0 4px}#vs-login input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #b9c4bb;border-radius:8px;font-size:1rem}#vs-login button{font:inherit;font-weight:700;border-radius:8px;padding:11px 14px;border:0;cursor:pointer}#vs-login .p{background:#0d5a3a;color:#fff;width:100%;margin-top:14px}#vs-login .s{background:transparent;color:#0d5a3a;border:1px solid #0d5a3a;width:100%;margin-top:8px}#vs-login .l{background:none;color:#0d5a3a;text-decoration:underline;padding:6px 0;font-weight:600}#vs-login .m{margin-top:12px;font-size:.9rem;color:#8a1f1f;min-height:1.2em}#vs-out{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9000;font:700 .9rem sans-serif;background:#0d5a3a;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25)}';
+const css='#vs-login{position:fixed;inset:0;z-index:99999;background:#f4f6f2;display:flex;align-items:center;justify-content:center;padding:16px;font-family:"Source Sans 3",Segoe UI,Arial,sans-serif;color:#1d2a24}#vs-login .b{background:#fff;border:1px solid #dfe5dc;border-radius:14px;padding:24px;width:100%;max-width:400px;box-shadow:0 6px 24px rgba(0,0,0,.06)}#vs-login h1{font-family:Outfit,sans-serif;font-size:1.35rem;margin:0 0 4px;color:#0d5a3a}#vs-login p{margin:0 0 14px;color:#55635b;font-size:.95rem}#vs-login label{display:block;font-weight:600;font-size:.85rem;margin:10px 0 4px}#vs-login input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #b9c4bb;border-radius:8px;font-size:1rem}#vs-login button{font:inherit;font-weight:700;border-radius:8px;padding:11px 14px;border:0;cursor:pointer}#vs-login .p{background:#0d5a3a;color:#fff;width:100%;margin-top:14px}#vs-login .s{background:transparent;color:#0d5a3a;border:1px solid #0d5a3a;width:100%;margin-top:8px}#vs-login .l{background:none;color:#0d5a3a;text-decoration:underline;padding:6px 0;font-weight:600}#vs-login .m{margin-top:12px;font-size:.9rem;color:#8a1f1f;min-height:1.2em}#vs-login .g{background:#f1f7f3;border:1px solid #cfe0d5;border-radius:8px;padding:10px 12px;margin:10px 0;font-size:.88rem;line-height:1.45}#vs-login .g ul{margin:6px 0 0;padding-left:18px}#vs-login .g li{margin:3px 0}#vs-login .ck{list-style:none;margin:8px 0 0;padding:0;font-size:.85rem;color:#8a6d00}#vs-login .ck li:before{content:"○ "}#vs-login .ck li.ok{color:#0d5a3a}#vs-login .ck li.ok:before{content:"✓ "}#vs-login .sh{display:flex;gap:6px;align-items:center;font-weight:400;margin-top:8px}#vs-login .sh input{width:auto}#vs-login .b{max-height:96vh;overflow:auto}#vs-out{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9000;font:700 .9rem sans-serif;background:#0d5a3a;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25)}';
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 function overlay(html){let o=document.getElementById('vs-login');if(!o){o=document.createElement('div');o.id='vs-login';document.body.appendChild(o)}o.innerHTML='<div class="b">'+html+'</div>';return o}
 function loginUI(mode){
- const rec=mode==='recovery';
- const o=overlay(`<h1>Instituto Vale do Saber</h1><p>${rec?'Crie uma nova senha para continuar.':'Capacitação em Apoio Escolar e Educação Inclusiva. Entre ou crie sua conta para começar.'}</p><form id="vs-f">${rec?'':'<label for="vs-e">E-mail</label><input id="vs-e" type="email" required autocomplete="email">'}<label for="vs-p">${rec?'Nova senha':'Senha'}</label><input id="vs-p" type="password" required minlength="6" autocomplete="${rec?'new-password':'current-password'}">${rec?'<button class="p" type="submit">Salvar nova senha</button>':'<button class="p" type="submit" data-k="in">Entrar</button><button class="s" type="button" data-k="up">Criar minha conta</button><button class="l" type="button" data-k="rs">Esqueci minha senha</button>'}</form><div class="m" id="vs-m" role="alert"></div>`);
- const m=t=>o.querySelector('#vs-m').textContent=t,$=s=>o.querySelector(s);
+ const rec=mode==='recovery',up=mode==='up';
+ const title=rec?'Criar nova senha':up?'Criar minha conta':'Entrar';
+ const sub=rec?'Digite uma nova senha para continuar.':up?'Preencha os dados abaixo. Você usará este e-mail e esta senha sempre que entrar no curso.':'Capacitação em Apoio Escolar e Educação Inclusiva. Entre com o seu e-mail e a sua senha.';
+ const guideMail='<div class="g"><b>Qual e-mail usar?</b> Um e-mail que você acessa com frequência, por exemplo <i>maria.silva@gmail.com</i>. Ele serve para entrar no curso e para recuperar a senha se você esquecer.</div>';
+ const guidePw='<div class="g"><b>Como criar uma boa senha</b><ul><li>Use <b>8 ou mais caracteres</b>, com <b>letras e números</b>.</li><li>Sugestão: junte uma palavra que você lembra, o ano e um símbolo. Exemplo: <i>Vale2026@Apoio</i> (crie a sua própria, não use este exemplo).</li><li>Evite data de nascimento, seu nome e sequências como 123456.</li><li>Anote a senha em um lugar seguro. Se esquecer, use "Esqueci minha senha".</li></ul></div>';
+ const ck='<ul class="ck" id="vs-ck"><li data-r="len">8 ou mais caracteres</li><li data-r="let">Pelo menos uma letra</li><li data-r="num">Pelo menos um número</li></ul>';
+ const o=overlay(`<h1>${title}</h1><p>${sub}</p><form id="vs-f" novalidate>${rec?'':'<label for="vs-e">E-mail</label><input id="vs-e" type="email" autocomplete="email" placeholder="seunome@gmail.com">'}${up?guideMail:''}<label for="vs-p">${rec?'Nova senha':'Senha'}</label><input id="vs-p" type="password" autocomplete="${up||rec?'new-password':'current-password'}" placeholder="${up||rec?'Crie uma senha':'Sua senha'}">${up||rec?ck+'<label for="vs-p2">Repita a senha</label><input id="vs-p2" type="password" autocomplete="new-password">':''}<label class="sh"><input type="checkbox" id="vs-sh"> Mostrar senha</label>${up||rec?guidePw:''}<button class="p" type="submit">${rec?'Salvar nova senha':up?'Criar conta':'Entrar'}</button>${rec?'':up?'<button class="l" type="button" data-k="goin">Já tenho conta. Entrar</button>':'<button class="s" type="button" data-k="goup">Não tenho conta. Criar minha conta</button><button class="l" type="button" data-k="rs">Esqueci minha senha</button>'}</form><div class="m" id="vs-m" role="alert"></div>`);
+ const m=(t,good)=>{const x=o.querySelector('#vs-m');x.textContent=t;x.style.color=good?'#0d5a3a':'#8a1f1f'},$=q=>o.querySelector(q);
  const busy=b=>o.querySelectorAll('button').forEach(x=>x.disabled=b);
- async function act(k){const email=($('#vs-e')||{}).value,pw=$('#vs-p').value;m('');busy(true);
+ const pwOk=v=>({len:v.length>=8,let:/[A-Za-zÀ-ÿ]/.test(v),num:/\d/.test(v)});
+ const upd=()=>{const r=pwOk($('#vs-p').value);o.querySelectorAll('#vs-ck li').forEach(li=>li.className=r[li.dataset.r]?'ok':'')};
+ $('#vs-p').addEventListener('input',upd);
+ $('#vs-sh').addEventListener('change',e=>{['#vs-p','#vs-p2'].forEach(q=>{const x=$(q);if(x)x.type=e.target.checked?'text':'password'})});
+ async function go(k){const email=($('#vs-e')||{value:''}).value.trim(),pw=$('#vs-p').value;m('');
+  if(k==='goup')return loginUI('up');if(k==='goin')return loginUI();
+  if(k==='rs'){if(!email){m('Digite seu e-mail no campo acima e clique de novo em "Esqueci minha senha".');return}
+   busy(true);try{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;m('Enviamos um link para criar uma nova senha. Verifique seu e-mail (e a caixa de spam).',true)}catch(e){m(MSG(e.message))}finally{busy(false)}return}
+  if(!rec&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){m('Digite um e-mail válido, por exemplo maria.silva@gmail.com.');return}
+  if(!pw){m(rec||up?'Crie uma senha.':'Digite sua senha.');return}
+  if(up||rec){const r=pwOk(pw);if(!(r.len&&r.let&&r.num)){m('A senha precisa ter 8 ou mais caracteres, com letras e números.');return}if(pw!==$('#vs-p2').value){m('As duas senhas não são iguais. Digite de novo.');return}}
+  busy(true);
   try{
    if(rec){const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;const {data}=await sb.auth.getSession();return start(data.session)}
-   if(k==='rs'){if(!email){m('Digite seu e-mail acima.');return}const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;m('Enviamos um link para redefinir a senha. Verifique seu e-mail.');$('#vs-m').style.color='#0d5a3a';return}
-   if(k==='up'){const {data,error}=await sb.auth.signUp({email,password:pw});if(error)throw error;if(!data.session){m('Conta criada. Confirme seu e-mail pelo link que enviamos e depois entre.');$('#vs-m').style.color='#0d5a3a';return}return start(data.session)}
+   if(up){const {data,error}=await sb.auth.signUp({email,password:pw});if(error)throw error;
+    if(!data.session){m('Conta criada! Enviamos um e-mail de confirmação. Abra o e-mail, clique no link e depois volte aqui para entrar.',true);return}
+    return start(data.session)}
    const {data,error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error;start(data.session)
   }catch(e){m(MSG(e.message))}finally{busy(false)}}
- o.querySelector('form').addEventListener('submit',e=>{e.preventDefault();act(rec?'':'in')});
- o.querySelectorAll('button[data-k]').forEach(b=>{if(b.type==='button')b.addEventListener('click',()=>act(b.dataset.k))})}
+ o.querySelector('form').addEventListener('submit',e=>{e.preventDefault();go('sub')});
+ o.querySelectorAll('button[data-k]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.k)))}
 async function diag(s){try{const r=await sb.rpc('sou_admin');const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99998;background:#fff8d6;border:2px solid #c9a227;border-radius:10px;padding:12px;font:13px/1.4 sans-serif;color:#222;word-break:break-all';
  d.innerHTML='<b>Diagnóstico</b><br>E-mail da conta: '+(s.user.email||'?')+'<br>ID: '+s.user.id+'<br>É coordenadora? <b>'+(r.error?'ERRO: '+r.error.message:(r.data?'SIM':'NÃO'))+'</b><br><button onclick="this.parentNode.remove()" style="margin-top:6px">Fechar</button>';document.body.appendChild(d)}catch(e){}}
 function start(s){session=s;if(/[?&]diag/.test(location.search))diag(s);const o=document.getElementById('vs-login');if(o)o.remove();
@@ -902,6 +924,7 @@ async function init(){
   let db=null,user=null;
   try{[db,user]=await Promise.all([cl.use('db'),cl.use('user')])}catch(e){}
   try{S.assets=await cl.use('assets')}catch(e){}
+  try{S.teamOK=!!(await cl.use('team'))}catch(e){}
   try{if(user){S.uid=await user.id();S.isCoord=await user.canEdit()}}catch(e){}
   if(!db||!S.uid){S.local=true;S.profile=lsGet('profile:local',null);S.ready=true;route();render();return}
   S.db=db;
@@ -952,7 +975,7 @@ function ring(p){const r=40,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0
 function header(){
   const coord=S.isCoord&&!S.local;
   const tabs=coordMode()?[['coordenacao','Coordenação'],['painel','Visão do aluno'],['modulos','Módulos'],['cronograma','Cronograma'],['sobre','Sobre o curso']]
-   :[['painel','Painel'],['modulos','Módulos'],['avaliacao-final','Avaliação final'],['desempenho','Meu desempenho'],['certificado','Certificado'],['cronograma','Cronograma'],['sobre','Sobre o curso']];
+   :[['painel','Painel'],['modulos','Módulos'],['avaliacao-final','Avaliação final'],['desempenho','Meu desempenho'],['certificado','Certificado'],['cronograma','Cronograma'],['sobre','Sobre o curso'],['coordenacao','Coordenação']];
   const cur=S.view==='modulo'?'modulos':S.view;
   return `<header class="top"><div class="wrap"><div class="row"><div class="logo"><img src="${window.LOGO}" alt="Instituto Vale do Saber"></div>
   <div class="ctitle"><b>Capacitação em Apoio Escolar e Educação Inclusiva</b><span>Curso livre · 180 horas · Valença do Piauí/PI</span></div>
@@ -979,11 +1002,12 @@ function enroll(){
   <button class="btn" type="submit">Registrar na equipe</button></form>`
   :`<form id="enr" class="grid" style="gap:12px"><input type="hidden" id="e-tipo" value="aluno"><label class="f">Nome completo<input id="e-name" type="text" required autocomplete="name"></label>
   
+  <label class="f">CPF (obrigatório)<input id="e-cpf" type="text" inputmode="numeric" required minlength="11" maxlength="14" placeholder="000.000.000-00" autocomplete="off"></label>
   <label class="f">Função ou perfil<select id="e-role"><option>Profissional de apoio escolar</option><option>Auxiliar escolar</option><option>Cuidador(a) escolar</option><option>Monitor(a)</option><option>Estudante de Pedagogia/licenciatura</option><option>Docente</option><option>Outro interessado</option></select></label>
   <label class="f">Escola ou município<input id="e-city" type="text" placeholder="Ex.: Valença do Piauí/PI"></label>
   <label class="f">WhatsApp com DDD (obrigatório)<input id="e-tel" type="tel" inputmode="tel" required minlength="10" placeholder="Ex.: (89) 98143-9824" autocomplete="tel"></label>
   <label class="f">Ritmo de estudo planejado<select id="e-pace"><option value="1">Intensivo: cerca de 1 mês</option><option value="2" selected>Regular: cerca de 2 meses</option></select></label>
-  <p class="small muted">O WhatsApp é usado somente pela coordenação, para contato sobre o curso.</p><button class="btn" type="submit">Iniciar curso</button></form>`;
+  <p class="small muted">O CPF e o WhatsApp são usados somente pela coordenação, para o certificado e o contato sobre o curso.</p><button class="btn" type="submit">Iniciar curso</button></form>`;
   return `<div class="card" style="max-width:560px;margin:10px auto"><h2 style="margin-bottom:6px">Inscrição</h2><p class="muted">Escolha como você vai participar. Seus dados ficam visíveis somente para a coordenação.</p>${sw}${form}${coordMode()?`<p class="small muted" style="margin-top:14px">Você é da coordenação do curso. <button type="button" class="btn sm line" data-act="nav" data-v="coordenacao">Ir ao painel da coordenação</button></p>`:''}</div>`;
 }
 
@@ -1187,10 +1211,43 @@ function vDesemp(){
   <div class="card" style="margin-top:16px"><h3>Critérios de conclusão</h3>${criteria(st)}</div>`;
 }
 function cpfCard(){return S.profile&&S.profile.tipo!=='colaborador'&&!cpfOk(S.profile.cpf)&&myStats().apto?`<div class="card" style="margin-bottom:14px"><h3>Informe seu CPF para o certificado</h3><p class="small muted">Você cumpriu os critérios do curso. O CPF é necessário para a emissão do certificado. Ele fica visível somente para você e para a coordenação.</p><form id="cpfform" class="row" style="align-items:flex-end"><label class="f" style="flex:1;min-width:200px">CPF<input name="cpf" type="text" inputmode="numeric" required maxlength="14" placeholder="000.000.000-00" autocomplete="off"></label><button class="btn" type="submit">Salvar CPF</button></form></div>`:''}
+
+/* ---------- certificado personalizável ---------- */
+const CERT_DEF={titulo:'Certificado',cabecalho:'',corpo:'O Instituto Vale do Saber certifica que {nome}, CPF {cpf}, concluiu o curso livre de Capacitação em Apoio Escolar e Educação Inclusiva, com carga horária de {horas} horas ({online} h online e {presencial} h presenciais), com frequência de {freq}% e média final {media}.',local:'Valença do Piauí/PI',rodape:'Curso livre de capacitação e atualização profissional. Não habilita para profissões regulamentadas.',logo:true,verif:true,ass:[{nome:'',cargo:'Coordenação do curso',img:''},{nome:'',cargo:'Direção',img:''}],carimbo:'',fundo:''};
+function certCfg(){const c=S.config&&S.config.cert||{};const ass=[0,1].map(i=>Object.assign({},CERT_DEF.ass[i],(c.ass||[])[i]||{}));return Object.assign({},CERT_DEF,c,{ass})}
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function dataExt(iso){const d=iso?new Date(iso):new Date();return d.getDate()+' de '+MESES[d.getMonth()]+' de '+d.getFullYear()}
+function certHtml(p,st,rec,c,preview){
+  const v={nome:p.name||'Nome do aluno',cpf:cpfOk(p.cpf)?cpfMask(p.cpf):'não informado',cpf_completo:cpfOk(p.cpf)?cpfFmt(p.cpf):'não informado',horas:TOTAL,online:MODS.reduce((a,m)=>a+m.ead,0),presencial:NENC*PRESH,freq:Math.round(st.freq),media:fmt(st.media),local:c.local};
+  const corpo=esc(c.corpo).replace(/\{(\w+)\}/g,(m,k)=>k in v?(k==='nome'?'<b>'+esc(v[k])+'</b>':esc(v[k])):m);
+  const code='IVS-'+String(p.id||S.uid||'LOCAL').replace(/[^A-Za-z0-9]/g,'').slice(0,8).toUpperCase();
+  const ass=c.ass.filter(a=>a.nome||a.img||a.cargo).map(a=>`<div class="as">${a.img?`<img src="${a.img}" alt="Assinatura">`:'<span class="ln"></span>'}<b>${esc(a.nome)}</b><span>${esc(a.cargo)}</span></div>`).join('');
+  const hd=(c.logo?`<img class="lg" src="${window.LOGO}" alt="Instituto Vale do Saber">`:'')+(c.cabecalho?`<div class="hd">${esc(c.cabecalho).replace(/\n/g,'<br>')}</div>`:'');
+  return `<div class="cert ${c.fundo?'bg':''}" ${c.fundo?`style="background-image:url(${c.fundo})"`:''}>${hd}<h2>${esc(c.titulo)}</h2><p class="cp">${corpo}</p><p class="small">${esc(c.local)}, ${dataExt(rec&&rec.certAt)}</p><div class="asr">${ass}${c.carimbo?`<img class="st" src="${c.carimbo}" alt="Carimbo">`:''}</div>${c.verif?`<p class="small">Código de verificação ${code}</p>`:''}${c.rodape?`<p class="small">${esc(c.rodape)}</p>`:''}</div>`}
+const CERT_CSS='.cert{background:#fff;color:#16261e;border:6px double #0d5a3a;padding:36px;text-align:center;display:grid;gap:14px;font-family:Georgia,serif;max-width:1000px;margin:0 auto}.cert .lg{height:70px;margin:0 auto}.cert .hd{font-size:.95rem;font-weight:700;color:#0d5a3a}.cert h2{font-size:2.2rem;color:#0d5a3a;margin:0}.cert .cp{font-size:1.1rem;line-height:1.7;margin:0}.cert .small{font-size:.8rem;color:#55635b;margin:0}.cert .asr{display:flex;justify-content:center;align-items:flex-end;gap:36px;flex-wrap:wrap;margin-top:10px}.cert .as{display:grid;gap:2px;min-width:180px;justify-items:center}.cert .as img{height:54px}.cert .ln{display:block;width:180px;border-bottom:1px solid #16261e;height:40px}.cert .as span{font-size:.8rem}.cert .st{height:90px;opacity:.9}.cert.bg{background-size:100% 100%;border:0;aspect-ratio:297/210;align-content:center;padding:9% 11%}';
+function certFile(p,st,rec){const c=certCfg();return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Certificado - ${esc(p.name)}</title><style>@page{size:A4 landscape;margin:10mm}body{margin:0;padding:16px;background:#fff}${CERT_CSS}</style></head><body>${certHtml(p,st,rec,c)}</body></html>`}
+function imgData(file,max,q){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const k=Math.min(1,max/im.width),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(/png|gif|webp|svg/i.test(file.type)?cv.toDataURL('image/png'):cv.toDataURL('image/jpeg',q))};im.src=r.result};r.readAsDataURL(file)})}
+function certTab(){
+  const c=S.cd||(S.cd=JSON.parse(JSON.stringify(certCfg())));
+  const imgF=(k,label,hint,i)=>{const cur=i==null?c[k]:c.ass[i].img;return `<div class="f"><span>${label}</span><div class="row" style="align-items:center">${cur?`<img src="${cur}" alt="" style="height:48px;background:#f3f3f3;border:1px solid #ddd;border-radius:4px"><button type="button" class="btn sm line" data-act="cdimgdel" data-k="${k}" data-i="${i==null?'':i}">Remover</button>`:''}<input type="file" accept="image/png,image/jpeg,image/webp" data-cdimg="${k}" data-i="${i==null?'':i}"></div><span class="small muted">${hint}</span></div>`};
+  const st={freq:100,media:9.5},p={name:'Nome do Aluno Exemplo',cpf:'52998224725',id:'PREVIEW'};
+  return `<div class="card"><h3>Modelo do certificado</h3><p class="small muted">Personalize o cabeçalho, o texto, as assinaturas, o carimbo e, se quiser, use o modelo de fundo do Instituto. A prévia abaixo mostra como o aluno verá. Palavras entre chaves são substituídas automaticamente: {nome}, {cpf} (parcialmente oculto), {cpf_completo}, {horas}, {online}, {presencial}, {freq}, {media}, {local}.</p>
+  <form id="certcfg" class="grid" style="gap:12px">
+  <label class="f">Título<input data-cd="titulo" value="${esc(c.titulo)}"></label>
+  <label class="f">Cabeçalho (opcional, uma linha por linha do timbre)<textarea data-cd="cabecalho" rows="3" placeholder="Ex.: Instituto Vale do Saber&#10;CNPJ 00.000.000/0001-00">${esc(c.cabecalho)}</textarea></label>
+  <label class="f">Texto do certificado<textarea data-cd="corpo" rows="5">${esc(c.corpo)}</textarea></label>
+  <label class="f">Local<input data-cd="local" value="${esc(c.local)}"></label>
+  <label class="f">Rodapé<textarea data-cd="rodape" rows="2">${esc(c.rodape)}</textarea></label>
+  <div class="row"><label><input type="checkbox" data-cdb="logo" ${c.logo?'checked':''}> Mostrar a logo do Instituto</label><label><input type="checkbox" data-cdb="verif" ${c.verif?'checked':''}> Mostrar código de verificação</label></div>
+  ${[0,1].map(i=>`<div class="card" style="padding:12px"><b>Assinatura ${i+1}</b><div class="grid g2"><label class="f">Nome<input data-cda="${i}:nome" value="${esc(c.ass[i].nome)}"></label><label class="f">Cargo<input data-cda="${i}:cargo" value="${esc(c.ass[i].cargo)}"></label></div>${imgF('ass','Imagem da assinatura (opcional, PNG com fundo transparente funciona melhor)','Sem imagem, aparece uma linha para assinar à mão.',i)}</div>`).join('')}
+  ${imgF('carimbo','Carimbo (opcional)','PNG com fundo transparente funciona melhor.')}
+  ${imgF('fundo','Modelo de fundo do Instituto (opcional)','Imagem do certificado em branco, na horizontal (formato A4 paisagem). Substitui a moldura padrão.')}
+  <div class="row"><button class="btn" type="submit">Salvar modelo</button><button type="button" class="btn line" data-act="cdreset">Voltar ao modelo padrão</button></div></form></div>
+  <h3 style="margin:16px 0 8px">Prévia</h3><div style="overflow:auto">${certHtml(p,st,null,c,true)}</div>`}
 function vCert(){
   const st=myStats();const rel=!!S.records.certificado;
-  if(st.apto&&rel){const code='IVS-'+(S.uid||'LOCAL').replace(/[^A-Za-z0-9]/g,'').slice(0,8).toUpperCase();
-    return cpfCard()+`<div class="cert"><img src="${window.LOGO}" alt="Instituto Vale do Saber"><h2>Certificado</h2><p>O Instituto Vale do Saber certifica que</p><div class="nm">${esc(S.profile&&S.profile.name)}</div>${S.profile&&cpfOk(S.profile.cpf)?`<p class="small">CPF nº ${cpfMask(S.profile.cpf)}</p>`:''}<p>concluiu o curso livre de <b>Capacitação em Apoio Escolar e Educação Inclusiva</b>, com carga horária de <b>180 horas</b> (${MODS.reduce((a,m)=>a+m.ead,0)} h online e ${NENC*PRESH} h presenciais), com frequência de ${Math.round(st.freq)}% e média final ${fmt(st.media)}.</p><p class="small">Valença do Piauí/PI · Código de verificação ${code}</p><p class="small">Curso livre de capacitação e atualização profissional. Não habilita para profissões regulamentadas.</p></div><p class="small muted" style="margin-top:12px">Para guardar uma cópia, utilize a captura de tela ou solicite o certificado oficial à coordenação.</p>`}
+  if(st.apto&&rel){
+    return cpfCard()+certHtml(Object.assign({id:S.uid},S.profile),st,S.records,certCfg())+`<div class="row" style="margin-top:12px"><button class="btn" data-act="certdl">Baixar certificado</button><span class="small muted">Abra o arquivo baixado e use Imprimir para salvar em PDF.</span></div>`;}
   return cpfCard()+`<div class="card"><h3>Certificado de conclusão</h3><p>O certificado é liberado pela coordenação depois que todos os critérios forem cumpridos.</p>${criteria(st)}<p>${st.apto?'<span class="pill ok">Critérios cumpridos. Aguardando liberação da coordenação.</span>':'<span class="pill warn">Ainda há critérios pendentes.</span>'}</p></div>`;
 }
 function vCrono(){
@@ -1224,9 +1281,11 @@ function dirCard(i){
   <form data-dirrev="${i.key}" data-uid="${i.r.id}"><div class="row" style="gap:16px"><label><input type="radio" name="dec" value="aprovado" ${!g||g.status==='aprovado'?'checked':''}> Aprovar (mantém as horas)</label><label><input type="radio" name="dec" value="devolvido" ${g&&g.status==='devolvido'?'checked':''}> Devolver para ajustes (retira as horas até o reenvio)</label></div>
   <label class="f" style="margin-top:8px">Devolutiva para o aluno<textarea name="fb" style="min-height:70px">${esc((g||gg||{}).fb||'')}</textarea></label><div style="margin-top:10px"><button class="btn" type="submit">Salvar visto</button></div></form></div>`;
 }
+function vCoordAccess(){
+  return `<div class="card" style="max-width:640px;margin:10px auto"><h2 style="margin-bottom:6px">Área da coordenação</h2><p class="muted">Esta área é exclusiva da equipe do curso (coordenação e colaboradores). Os alunos acompanham o próprio estudo nas outras abas.</p>${S.teamOK?`<h3 style="margin:16px 0 6px">Sou da equipe</h3><p class="small muted">Digite o código de colaborador fornecido pelo Instituto. Ao confirmar, você passa a ter acesso à coordenação.</p><form id="teamjoin" class="row" style="align-items:flex-end"><label class="f" style="flex:1;min-width:220px">Código de colaborador<input name="code" type="password" required autocomplete="off"></label><button class="btn" type="submit">Entrar na coordenação</button></form>`:`<p class="small muted">Para acessar, peça ao Instituto que convide você como editor(a) do curso.</p>`}</div>`}
 function vCoord(){
-  if(!coordMode())return `<div class="card"><h3>Acesso restrito</h3><p>Esta área é exclusiva da coordenação do curso.</p></div>`;
-  const T=[['turma','Turma'],['correcao','Correção'],['freq','Frequência'],['cfg','Calendário e vídeos']];
+  if(!coordMode())return vCoordAccess();
+  const T=[['turma','Turma'],['correcao','Correção'],['freq','Frequência'],['cfg','Calendário e vídeos'],['cert','Modelo do certificado']];
   let body='';const rows=rosterRows();
   if(S.ctab==='turma'){
     const ap=rows.filter(r=>r.st.apto).length,pend=rows.reduce((a,r)=>a+r.st.pend,0);
@@ -1247,6 +1306,7 @@ function vCoord(){
     body=`<div class="card"><div class="row sp"><h3>Registro de frequência</h3><label class="f" style="min-width:240px">Módulo<select data-act="cmod">${MODS.map(x=>`<option value="${x.n}" ${x.n===S.cmod?'selected':''}>Módulo ${x.n}: ${esc(x.title.slice(0,40))}</option>`).join('')}</select></label><label class="f" style="min-width:240px">Encontro presencial<select data-act="cenc">${ENC.map(x=>`<option value="${x.n}" ${x.n===S.cenc?'selected':''}>Encontro ${x.n}: módulos ${x.mods.join(' e ')}</option>`).join('')}</select></label></div>
     ${rows.length?`<div class="table"><table class="t"><thead><tr><th>Aluno</th><th>Aula online (${m.hrs.online} h)</th><th>Presencial (${PRESH} h) · encontro ${S.cenc}</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.p.name)}</td><td><label><input type="checkbox" data-att="online" data-uid="${r.id}" ${r.rec.online&&r.rec.online[m.id]?'checked':''}> presente</label></td><td><label><input type="checkbox" data-att="presencial" data-uid="${r.id}" ${r.rec.presencial&&r.rec.presencial['e'+S.cenc]?'checked':''}> presente</label></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Sem alunos matriculados.</p>'}</div>`;
   }
+  if(S.ctab==='cert')body=certTab();
   if(S.ctab==='cfg'){
     const c=S.config;
     body=`<div class="card" style="margin-bottom:16px"><h3>Código de colaborador</h3><p class="small muted">Quem se inscrever como colaborador precisa digitar este código. Entregue-o apenas à equipe. Não dá acesso à coordenação: isso depende do convite como editor.</p><form id="colabcode" class="row" style="align-items:flex-end"><label class="f" style="flex:1;min-width:220px">Código<input name="code" type="text" value="${esc((S.roster.notes&&S.roster.notes._codigo&&S.roster.notes._codigo.code)||'')}" placeholder="Ex.: VALE-EQUIPE-2026" autocomplete="off"></label><button class="btn" type="submit">${S.config.colab?'Trocar código':'Definir código'}</button></form></div><form id="cfg" class="grid" style="gap:16px"><div class="card"><h3>Aviso da turma</h3><label class="f">Mensagem exibida no painel dos alunos<textarea name="aviso" style="min-height:70px">${esc(c.aviso||'')}</textarea></label></div>
@@ -1267,6 +1327,7 @@ function detail(id){
   <div class="grid g2"><div>${perfTable(st)}</div><div>${criteria(st)}<div class="row" style="margin-top:12px"><button class="btn ${rec.certificado?'line':''}" data-act="cert" data-id="${id}" ${((!st.apto||!cpfOk(p.cpf))&&!rec.certificado)?'disabled':''}>${rec.certificado?'Revogar certificado':'Liberar certificado'}</button>${!cpfOk(p.cpf)&&!rec.certificado?'<p class="small muted" style="margin-top:6px">A liberação exige o CPF do aluno.</p>':''}</div></div></div>
   <h4 style="margin:16px 0 8px">Registro de acompanhamento (visível só à coordenação)</h4>
   ${notes.length?notes.map(n=>`<div class="fb" style="margin-bottom:6px"><span class="small muted">${esc(new Date(n.at).toLocaleDateString('pt-BR'))}</span><br>${esc(n.text)}</div>`).join(''):'<p class="muted small">Sem registros.</p>'}
+  <div class="card" style="margin-top:16px"><h4 style="margin:0 0 6px">Editar dados do aluno</h4><form id="editp" data-id="${id}" class="grid g2" style="gap:10px"><label class="f">Nome<input name="name" value="${esc(p.name)}"></label><label class="f">CPF<input name="cpf" value="${esc(p.cpf||'')}" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></label><label class="f">WhatsApp<input name="tel" value="${esc(p.tel||'')}"></label><label class="f">Escola ou município<input name="city" value="${esc(p.city||'')}"></label><div><button class="btn sm" type="submit">Salvar dados</button></div></form></div>
   <div class="card" style="margin-top:16px;border-color:var(--warn,#c9a227)"><h4 style="margin:0 0 6px">Gerenciar inscrição</h4>${S.rm===id?`<p class="small">Isso apaga a ficha, o progresso, as notas e os registros de <b>${esc(p.name)}</b>. Não dá para desfazer. Os arquivos anexados continuam guardados. A pessoa poderá se matricular de novo.</p><div class="row"><button class="btn" data-act="rmgo" data-id="${id}">Sim, remover inscrição</button><button class="btn line" data-act="rmno">Cancelar</button></div>`:`<p class="small muted">Use para remover cadastros duplicados, de teste ou feitos por engano, ou para permitir que a pessoa refaça a matrícula.</p><button class="btn sm line" data-act="rmask" data-id="${id}">Remover inscrição</button>`}</div>
   <form data-note-form="${id}" class="row" style="margin-top:8px;align-items:flex-start"><textarea name="t" style="min-height:70px;flex:1" placeholder="Registrar observação, contato, combinado..." required></textarea><button class="btn" type="submit">Adicionar</button></form></div>`;
 }
@@ -1274,12 +1335,11 @@ function detail(id){
 /* ---------- render ---------- */
 function render(){
   const root=$('#app');if(!root)return;
-  if(S.view==='coordenacao'&&S.ready&&!coordMode())S.view='painel';
   const act=document.activeElement&&document.activeElement.id;
   let main='';
   if(!S.ready)main=`<p class="muted">Carregando seu curso...</p>`;
   else if(coordMode()&&S.view==='painel'&&false)main='';
-  else if(!S.profile&&!(coordMode()&&(S.view==='coordenacao')))main=enroll();
+  else if(!S.profile&&S.view!=='coordenacao')main=enroll();
   else{
     const v=(coordMode()&&(S.view==='painel'&&!location.hash))?'coordenacao':S.view;
     main=({painel:vPainel,modulos:vModulos,modulo:vModulo,'avaliacao-final':vFinal,desempenho:vDesemp,certificado:vCert,cronograma:vCrono,sobre:vSobre,coordenacao:vCoord}[v]||vPainel)();
@@ -1295,6 +1355,9 @@ document.addEventListener('click',async e=>{
   if(a==='tab'){S.tab=t.dataset.t;S.slide=0;S.cap=0;window.scrollTo({top:0});return render()}
   if(a==='dlapost')return saveFile('apostila-modulo-'+MOD(S.mod).n+'.html',apostilaHtml(MOD(S.mod)),'Apostila pronta. Abra no navegador ou no Word.');
   if(a==='dlslides')return dlSlides(MOD(S.mod));
+  if(a==='certdl'){const st=myStats();return saveFile('certificado-vale-do-saber.html',certFile(Object.assign({id:S.uid},S.profile),st,S.records),'Certificado pronto. Abra o arquivo e imprima ou salve em PDF.')}
+  if(a==='cdimgdel'){const c=S.cd,k=t.dataset.k;if(k==='ass')c.ass[+t.dataset.i].img='';else c[k]='';return render()}
+  if(a==='cdreset'){S.cd=JSON.parse(JSON.stringify(CERT_DEF));return render()}
   if(a==='etipo'){S.etipo=t.dataset.v;return render()}
   if(a==='cap'){S.cap=+t.dataset.i;return render()}
   if(a==='slide'){S.slide=Math.max(0,S.slide+ +t.dataset.d);return render()}
@@ -1314,7 +1377,7 @@ document.addEventListener('click',async e=>{
   if(a==='ctab'){S.ctab=t.dataset.t;return render()}
   if(a==='cf'){S.cfilter=t.dataset.v;return render()}
   if(a==='sel'){S.sel=t.dataset.id||null;return render()}
-  if(a==='cert'){const id=t.dataset.id,rec=Object.assign({},S.roster.records[id]||{});rec.certificado=!rec.certificado;if(await adminSet('records',id,rec))toast(rec.certificado?'Certificado liberado.':'Certificado revogado.');return}
+  if(a==='cert'){const id=t.dataset.id,rec=Object.assign({},S.roster.records[id]||{});rec.certificado=!rec.certificado;if(rec.certificado)rec.certAt=new Date().toISOString();if(await adminSet('records',id,rec))toast(rec.certificado?'Certificado liberado.':'Certificado revogado.');return}
   if(a==='rmask'&&coordMode()){S.rm=t.dataset.id;return render()}
   if(a==='rmno'){S.rm=null;return render()}
   if(a==='rmgo'&&coordMode()){const id=t.dataset.id;let ok=true;
@@ -1326,6 +1389,10 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',async e=>{
   const t=e.target;
+  if(t.dataset&&t.dataset.cdb&&S.cd){S.cd[t.dataset.cdb]=t.checked;return}
+  if(t.dataset&&t.dataset.cdimg){const f=t.files&&t.files[0];if(!f)return;const k=t.dataset.cdimg;
+    try{const big=k==='fundo';const d=await imgData(f,big?1600:520,big?.8:.9);if(d.length>600000){t.value='';return toast('Imagem pesada demais. Use uma imagem menor.')}
+      if(k==='ass')S.cd.ass[+t.dataset.i].img=d;else S.cd[k]=d;render()}catch(err){t.value='';toast('Não foi possível ler a imagem. Use PNG ou JPG.')}return}
   if(t.dataset&&t.dataset.up){const f=t.files&&t.files[0];if(!f)return;
     if(f.size>20*1024*1024){t.value='';return toast('Arquivo acima de 20 MB. Reduza o tamanho e tente de novo.')}
     if(/\.(docx?|odt|pptx?)$/i.test(f.name)){t.value='';return toast('Arquivos do Word não são aceitos. Salve como PDF e anexe o PDF.')}
@@ -1340,6 +1407,7 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('input',e=>{
   const t=e.target;
+  if(t.dataset&&S.cd){if(t.dataset.cd)S.cd[t.dataset.cd]=t.value;if(t.dataset.cda){const [i,k]=t.dataset.cda.split(':');S.cd.ass[+i][k]=t.value}}
   if(t.dataset.note)lsSet('note:'+t.dataset.note,t.value);
   if(t.dataset.dir)lsSet('dir:'+(S.uid||'l')+':'+t.dataset.dir,t.value);
   if(t.dataset.caso)lsSet('caso:'+(S.uid||'l')+':'+t.dataset.caso,t.value);
@@ -1347,9 +1415,13 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target;
+  if(f.id==='teamjoin'){const code=(new FormData(f).get('code')||'').trim();if(!code)return toast('Digite o código.');
+    try{const tm=await window.claude.use('team');await tm.join(code);toast('Acesso liberado. Carregando a coordenação...');setTimeout(()=>{location.hash='#coordenacao';location.reload()},900)}
+    catch(e){toast(e&&e.code==='bloqueado'?'Muitas tentativas incorretas. Fale com o Instituto.':'Código incorreto. Peça o código ao Instituto.')}return}
   if(f.id==='cpfform'){const v=(new FormData(f).get('cpf')||'').trim();if(!cpfOk(v))return toast('CPF inválido. Confira os números.');
     S.profile.cpf=cpfFmt(v);if(S.local)lsSet('profile:local',S.profile);else{try{await S.db.doc('profiles/'+S.uid).set(S.profile)}catch(_){return toast('Não foi possível salvar o CPF. Tente de novo.')}}toast('CPF salvo.');return render()}
-  if(f.id==='enr'){S.profile={name:$('#e-name').value.trim(),role:$('#e-role').value,city:$('#e-city').value.trim(),tel:$('#e-tel').value.trim(),pace:$('#e-pace').value,tipo:$('#e-tipo').value,at:new Date().toISOString()};
+  if(f.id==='enr'){S.profile={name:$('#e-name').value.trim(),role:$('#e-role').value,city:$('#e-city').value.trim(),tel:$('#e-tel').value.trim(),cpf:$('#e-cpf')?cpfFmt($('#e-cpf').value):'',pace:$('#e-pace').value,tipo:$('#e-tipo').value,at:new Date().toISOString()};
+    if(S.profile.tipo!=='colaborador'&&!cpfOk(S.profile.cpf)){S.profile=null;return toast('CPF inválido. Confira os números.')}
     if(String(S.profile.tel||'').replace(/\D/g,'').length<10){S.profile=null;return toast('Informe o WhatsApp com DDD (mínimo de 10 números).')}
     if(S.profile.tipo==='colaborador'){let okc=false;try{okc=S.config.colab&&(await sha($('#e-code').value))===S.config.colab}catch(_){}
       if(!okc){S.profile=null;return toast('Código de colaborador incorreto. Peça o código ao Instituto.')}
@@ -1368,7 +1440,11 @@ document.addEventListener('submit',async e=>{
     await adminSet('notes',id,{list:cur.concat([{at:new Date().toISOString(),text:txt}])});toast('Registro adicionado.');return}
   if(f.id==='colabcode'){const code=(new FormData(f).get('code')||'').trim();if(code.length<6)return toast('Use um código com pelo menos 6 caracteres.');
     const h=await sha(code);if(await adminSet('config','course',Object.assign({},S.config,{colab:h}))){await adminSet('notes','_codigo',{code,at:new Date().toISOString()});S.config.colab=h;S.roster.notes._codigo={code};toast('Código de colaborador salvo.');render()}return}
-  if(f.id==='cfg'){const fd=new FormData(f),cfg={colab:S.config.colab||'',aviso:(fd.get('aviso')||'').trim(),videos:{},online:{},presencial:{}};const ok=u=>/^https:\/\//i.test(u||'');
+  if(f.id==='certcfg'){const cfg=Object.assign({},S.config,{cert:JSON.parse(JSON.stringify(S.cd))});if(await adminSet('config','course',cfg)){S.config=cfg;toast('Modelo do certificado salvo.');render()}return}
+  if(f.id==='editp'){const id=f.dataset.id,fd=new FormData(f),cpf=(fd.get('cpf')||'').trim();if(cpf&&!cpfOk(cpf))return toast('CPF inválido. Confira os números ou deixe em branco.');
+    const np=Object.assign({},S.roster.profiles[id],{name:(fd.get('name')||'').trim()||S.roster.profiles[id].name,tel:(fd.get('tel')||'').trim(),city:(fd.get('city')||'').trim(),cpf:cpf?cpfFmt(cpf):''});
+    if(await adminSet('profiles',id,np)){S.roster.profiles[id]=np;toast('Dados do aluno atualizados.');render()}return}
+  if(f.id==='cfg'){const fd=new FormData(f),cfg={colab:S.config.colab||'',cert:S.config.cert||null,aviso:(fd.get('aviso')||'').trim(),videos:{},online:{},presencial:{}};const ok=u=>/^https:\/\//i.test(u||'');
     MODS.forEach(m=>{const v=fd.get('v-'+m.id),ol=fd.get('ol-'+m.id);if(ok(v))cfg.videos[m.id]=v;
       cfg.online[m.id]={date:fd.get('od-'+m.id)||'',time:fd.get('ot-'+m.id)||'',link:ok(ol)?ol:''}});ENC.forEach(e=>{cfg.presencial['e'+e.n]={date:fd.get('pd-e'+e.n)||'',time:fd.get('pt-e'+e.n)||'',local:(fd.get('pl-e'+e.n)||'').trim()}});
     if(await adminSet('config','course',cfg))toast('Calendário e links salvos. Links precisam começar com https://');return}
